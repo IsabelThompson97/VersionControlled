@@ -50,12 +50,16 @@ mkdir -p ANALYSIS
 # Probability distribution
 w_pdist -W west.h5
 
+# Figures are saved as .svg + .png (never .pdf); plothist picks the format from the extension
 # 2D average probability distribution
-plothist average pdist.h5 0::'RMSD (Å)' 1::'MinDist (Å)' -o ANALYSIS/avg.pdf
+plothist average pdist.h5 0::'RMSD (Å)' 1::'MinDist (Å)' -o ANALYSIS/avg.svg
+plothist average pdist.h5 0::'RMSD (Å)' 1::'MinDist (Å)' -o ANALYSIS/avg.png
 
 # Per-dimension evolution plots
-plothist evolution pdist.h5 0::'RMSD (Å)'    -o ANALYSIS/histRMSD.pdf
-plothist evolution pdist.h5 1::'MinDist (Å)' -o ANALYSIS/histMinDist.pdf
+plothist evolution pdist.h5 0::'RMSD (Å)'    -o ANALYSIS/histRMSD.svg
+plothist evolution pdist.h5 0::'RMSD (Å)'    -o ANALYSIS/histRMSD.png
+plothist evolution pdist.h5 1::'MinDist (Å)' -o ANALYSIS/histMinDist.svg
+plothist evolution pdist.h5 1::'MinDist (Å)' -o ANALYSIS/histMinDist.png
 
 # Interactive Python analysis
 w_ipa
@@ -82,24 +86,25 @@ w_ipa
 
 ### Binning Strategy (`system.py`)
 
-4-quadrant `RecursiveBinMapper` split at RMSD=10 Å and MinDist=10 Å:
+4-quadrant `RecursiveBinMapper`; the outer mapper splits at RMSD=10 Å and MinDist=10 Å. The active
+(uncommented) inner mappers sit under the `PHASE II MAPPERS` header in `system.py`; the commented-out
+blocks around them are earlier boundary sets kept as history.
 
 | Quadrant | Condition | Boundaries | Bins |
 |----------|-----------|------------|------|
-| Quad0 | RMSD 0–10, MinDist >10 | 7 RMSD × 3 MinDist | 21 |
-| Quad1 | RMSD >10, MinDist >10 | 3 RMSD × 3 MinDist | 9 |
-| **Quad2** | RMSD 0–10, MinDist 0–10 | 96 RMSD × 5 MinDist | **480** |
-| Quad3 | RMSD >10, MinDist 0–10 | 3 RMSD × 2 MinDist | 6 |
-| **Total** | | | **516** |
+| Quad0 | RMSD 0–10, MinDist >10 | 7 RMSD × 1 MinDist | 7 |
+| Quad1 | RMSD >10, MinDist >10 | 3 RMSD × 1 MinDist | 3 |
+| **Quad2** | RMSD 0–10, MinDist 0–10 | 53 RMSD × 5 MinDist | **265** |
+| Quad3 | RMSD >10, MinDist 0–10 | 1 RMSD × 2 MinDist | 2 |
+| **Total** | | | **277** |
 
-Quad0 RMSD boundaries: `[0, 2.5, 5, 6, 7, 8, 9, 10]`; MinDist: `[10, 15, 20, ∞]`
-Quad1 RMSD: `[10, 11, 12, ∞]`; MinDist: `[10, 12.5, 15, ∞]`
-**Quad2** RMSD: coarse 0–1.5 Å, then 0.05 Å steps 1.5–6.0 Å (81 values), then coarse 6.2–10 Å; MinDist: `[0, 2, 4, 6, 8, 10]`
-Quad3 RMSD: `[10, 11, 12, ∞]`; MinDist: `[0, 5, 10]`
+Quad0 RMSD: `[0, 2.5, 5, 6, 7, 8, 9, 10]`; MinDist: `[10, ∞]`
+Quad1 RMSD: `[10, 11, 12, ∞]`; MinDist: `[10, ∞]`
+**Quad2** RMSD: `[0, 1, 1.5]`, then 0.1 Å steps 2.0–6.0 Å, then `[6.25, 6.5, 6.75, 7, 7.5, 8, 8.5, 9, 9.5, 10]`; MinDist: `[0, 2, 4, 6, 8, 10]`
+Quad3 RMSD: `[10, ∞]`; MinDist: `[0, 5, 10]`
 
 - **8 walkers per bin target**
-- Phase II (`## PHASE II MAPPERS`) section is present in `system.py` but empty — no alternative mapper blocks defined yet.
-- Commented-out Phase I and early alternative boundaries document the iteration history of the binning strategy.
+- These numbers go stale whenever the bins change: read the active mapper lines in `system.py` before relying on them.
 
 ### Data Files
 - `west.h5` / `westBackup.h5` / `westBackup-backup.h5` — simulation data and rolling backups

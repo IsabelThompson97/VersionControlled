@@ -44,7 +44,7 @@ The pipeline in `md_protocol/03_analysis/claude_cpptraj_pipeline/` is the primar
 3. **eRMSD** — calls `barnaba` to compute eRMSD + heavy-atom RMSD, merges into a master CSV
 4. **2D plots** — generates scatter, 2D histogram (log count), 2D histogram (density), and contour plots for all observable pairs
 
-**Core library:** `md_protocol/03_analysis/claude_cpptraj_pipeline/scripts/cpptrajAnalysis.py` (~1668 lines)
+**Core library:** `md_protocol/03_analysis/claude_cpptraj_pipeline/scripts/cpptrajAnalysis.py`
 - `convert_txt_to_csv()` — parses cpptraj whitespace-delimited output
 - `scale_x_to_ns()` — converts frame numbers to nanosecond timescale
 - `analyze_time_series()` — statistics + time-series plots
@@ -66,7 +66,7 @@ WESTPA configurations live in `westpa/Example1D_RMSD/` (1D RMSD template) and `w
 - `westpa_scripts/get_pcoord.sh` — extracts progress coordinate from each segment
 - `westpa_scripts/post_iter.sh` — post-iteration hooks
 
-The active 2D setup uses RMSD (dim 0) × MinDist (dim 1) as progress coordinates with a recursive 4-quadrant bin mapper (280 bins total, targeting 8 walkers/bin).
+The active 2D setup uses RMSD (dim 0) × MinDist (dim 1) as progress coordinates with a recursive 4-quadrant bin mapper targeting 8 walkers/bin; the current bin layout is in `westpa/Example2D_RMSDMinDist/system.py` and that directory's `CLAUDE.md`.
 
 Bin visualization: `westpa/tools/binviz/westpa_visualizer.py`
 
